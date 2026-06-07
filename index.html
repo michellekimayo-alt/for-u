@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Go On A Date? 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:    #e8557a;
+      --rose-lt: #fce4ec;
+      --blush:   #f9a8c0;
+      --cream:   #fffaf5;
+      --ink:     #2d1b2e;
+      --gold:    #d4a843;
+      --mint:    #a8d5b5;
+      --sky:     #a8cce8;
+    }
+
+    body {
+      font-family: 'Caveat', cursive;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(232,85,122,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(249,168,192,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(212,168,67,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .fh {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0.12;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.12; }
+      90%  { opacity: 0.12; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    .page {
+      display: none;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.6s cubic-bezier(.22,.68,0,1.2) both;
+    }
+
+    .page.active { display: flex; flex-direction: column; align-items: center; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 36px 40px;
+      max-width: 360px;
+      width: 92vw;
+      text-align: center;
+      box-shadow: 6px 6px 0 var(--ink);
+      position: relative;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border: 1.5px dashed var(--blush);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .card p {
+      font-size: 1.45rem;
+      line-height: 1.5;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .card p em {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 10px 28px;
+      border-radius: 50px;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 3px 3px 0 var(--ink);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--ink); }
+    .btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .btn-yes    { background: var(--rose); color: #fff; }
+    .btn-coffee { background: #6b3f1f; color: #fff; }
+    .btn-tea    { background: var(--mint); color: var(--ink); }
+
+    .or-label {
+      font-size: 1.2rem;
+      color: #999;
+      font-style: italic;
+    }
+
+    .page-heading {
+      font-size: 1rem;
+      color: #bbb;
+      text-decoration: line-through;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .heart-big {
+      font-size: 3.5rem;
+      display: block;
+      animation: heartbeat 1.4s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      14%      { transform: scale(1.18); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.12); }
+      70%      { transform: scale(1); }
+    }
+
+    .note {
+      font-size: 1rem;
+      color: #999;
+      margin-top: 18px;
+      line-height: 1.4;
+    }
+
+    .swahili {
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .final-time {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--rose);
+      margin-top: 6px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #no-wrapper {
+      position: relative;
+    }
+
+    #btn-no {
+      transition: transform 0.3s cubic-bezier(.22,.68,0,1.4), opacity 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<div class="floating-hearts" id="floatingHearts"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <p class="page-heading">Do you want to go on a date?</p>
+  <div class="card">
+    <span class="heart-big">💌</span>
+    <p>Hey <em>beautiful</em>! Do you have plans for tomorrow? 'Cause I can take you on a <em>date</em> 🌹</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="goToPage('page2')">Yes</button>
+      <span class="or-label">or</span>
+      <span id="no-wrapper">
+        <button class="btn" id="btn-no" onmouseover="runAway()" onclick="runAway()">No</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <div class="card">
+    <span class="heart-big">🎉</span>
+    <p class="swahili">Right choice! So unadai nini?</p>
+    <p style="font-size:1.2rem; margin-bottom:24px;">What would you like on our date?</p>
+    <div class="btn-row">
+      <button class="btn btn-coffee" onclick="goToPage('page3')">☕ Coffee</button>
+      <span class="or-label">or</span>
+      <button class="btn btn-tea" onclick="goToPage('page3')">🍵 Tea</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <div class="card">
+    <span class="heart-big">❤️</span>
+    <p>Either choice leads here…</p>
+    <p style="font-size:1.3rem; margin-bottom:4px;">I'll pick you up at</p>
+    <div class="final-time">8:00 PM 🌙</div>
+    <p style="margin-top:18px; font-size:1.2rem;">Get ready — it's a date! 🌹</p>
+    <p class="note">Dress pretty. I'll handle the rest 💫</p>
+  </div>
+</div>
+
+<script>
+  // Floating hearts background
+  const heartsContainer = document.getElementById('floatingHearts');
+  const emojis = ['❤️','💕','💗','💓','🌹','💋','✨','💫'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'fh';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (8 + Math.random() * 12) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    el.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    heartsContainer.appendChild(el);
+  }
+
+  // Page switcher
+  function goToPage(id) {
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.remove('active');
+      p.style.display = 'none';
+    });
+    const pg = document.getElementById(id);
+    pg.style.display = 'flex';
+    void pg.offsetWidth;
+    pg.classList.add('active');
+    if (id === 'page3') launchConfetti();
+  }
+
+  // Runaway No button
+  let noMoves = 0;
+  function runAway() {
+    noMoves++;
+    const btn = document.getElementById('btn-no');
+    const dx = (Math.random() - 0.5) * 240;
+    const dy = (Math.random() - 0.5) * 240;
+    btn.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (noMoves > 5) {
+      btn.style.opacity = '0';
+      btn.style.pointerEvents = 'none';
+    }
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#e8557a','#f9a8c0','#d4a843','#a8d5b5','#a8cce8','#fff'];
+    const pieces = Array.from({length: 120}, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.5,
+      r: 4 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.15,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        p.angle += p.spin; p.vy += 0.05;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.r, -p.r * 0.4, p.r * 2, p.r * 0.8);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      frame++;
+      if (frame < 180) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
